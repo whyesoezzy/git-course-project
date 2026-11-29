@@ -27,7 +27,7 @@ public final class Journal {
         }
         String entry = "[" + clock.instant() + "] " + text + System.lineSeparator();
         byte[] bytes = entry.getBytes(StandardCharsets.UTF_8);
-        Files.write(file, bytes, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        Files.write(file, bytes, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
     }
 
     public List<String> list() throws IOException {
