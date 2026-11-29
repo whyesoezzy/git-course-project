@@ -9,6 +9,7 @@ permissions:
 
 jobs:
   build:
+    name: Build and test (Java 11)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
