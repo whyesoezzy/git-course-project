@@ -27,6 +27,7 @@ application {
 
 test {
     useJUnitPlatform()
+    testLogging { events 'failed' }
 }
 
 jar {
