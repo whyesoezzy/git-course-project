@@ -1,6 +1,16 @@
+[![Java CI with Gradle](https://github.com/whyesoezzy/git-course-project/actions/workflows/ci.yml/badge.svg)](https://github.com/whyesoezzy/git-course-project/actions/workflows/ci.yml)
+
 # Project Chronicle
 
 Консольный журнал записей на Java 11.
+
+## Учебная заготовка
+
+Исходная ветка `main` содержит намеренные дефекты команд `add` и `list`.
+Поэтому полный `build` и CI изначально завершаются ошибкой на тестах
+`addPreservesPreviousEntriesAndUtf8` и `listIncludesFirstLineAndKeepsOrder`.
+После исправлений все тесты должны проходить. Не отключайте проверки ради зелёного CI.
+Патчи для интеграции находятся в ветках `hotfix/log-rotation` и `feature/search-by-date`.
 
 ## Сборка
 
@@ -19,6 +29,22 @@ Windows:
 ```
 
 Тесты запускаются задачей `test`, сборка JAR — задачей `build`.
+
+## Запуск тестов
+
+Linux/macOS:
+
+```sh
+bash ./gradlew test
+```
+
+Windows:
+
+```powershell
+.\gradlew.bat test
+```
+
+CI выполняет полный `build` на Ubuntu с JDK 11 при отправке коммитов и открытии PR.
 
 ## Команды
 
@@ -44,5 +70,5 @@ java -Dchronicle.file=incident.txt -jar build/libs/chronicle-1.0.0.jar list
 
 ## Разработка
 
-Правила коммитов описаны в `CONTRIBUTING.md`.
+Правила коммитов описаны в [CONTRIBUTING.md](CONTRIBUTING.md).
 Условия выполнения и сдачи определяются заданием преподавателя.
