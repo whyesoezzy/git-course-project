@@ -19,7 +19,7 @@ public final class ChronicleCli {
 
     static void run(String[] args) throws IOException {
         if (args.length == 0) {
-            throw new IllegalArgumentException("Usage: add <text> | list | search <YYYY-MM-DD>");
+            throw new IllegalArgumentException("Usage: add <text> | list [--limit N] | search <YYYY-MM-DD>");
         }
         Path path = Path.of(System.getProperty("chronicle.file", "journal.txt"));
         Journal journal = new Journal(path, Clock.systemUTC());
@@ -32,10 +32,19 @@ public final class ChronicleCli {
                 System.out.println("Entry added.");
                 break;
             case "list":
-                if (args.length != 1) {
-                    throw new IllegalArgumentException("list takes no arguments.");
+                if (args.length == 1) {
+                    journal.list().forEach(System.out::println);
+                } else if (args.length == 3 && args[1].equals("--limit")) {
+                    int limit;
+                    try {
+                        limit = Integer.parseInt(args[2]);
+                    } catch (NumberFormatException e) {
+                        throw new IllegalArgumentException("Limit must be a positive integer.", e);
+                    }
+                    journal.list(limit).forEach(System.out::println);
+                } else {
+                    throw new IllegalArgumentException("Usage: list [--limit N]");
                 }
-                journal.list().forEach(System.out::println);
                 break;
             case "search":
                 if (args.length != 2) {

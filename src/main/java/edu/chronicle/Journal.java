@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Objects;
 
 /** Single-process UTF-8 journal. Timestamps and date queries use UTC. */
-public final class Journal {
+public final class  Journal {
     private final Path file;
     private final Clock clock;
     private final long maximumBytes;
@@ -60,6 +60,15 @@ public final class Journal {
         }
         List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
         return Collections.unmodifiableList(lines);
+    }
+
+    public List<String> list(int limit) throws IOException {
+        if (limit <= 0) {
+            throw new IllegalArgumentException("Limit must be positive.");
+        }
+        List<String> lines = list();
+        int start = Math.max(0, lines.size() - limit);
+        return lines.subList(start, lines.size());
     }
 
     public List<String> search(LocalDate date) throws IOException {
