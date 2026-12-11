@@ -51,4 +51,27 @@ class JournalTest {
         Journal journal = new Journal(directory.resolve("absent-parent").resolve("journal.txt"), clock);
         assertThrows(java.io.IOException.class, () -> journal.add("text"));
     }
+    @Test
+    void listWithLimitReturnsLastEntriesInFileOrder() throws Exception {
+        Path file = directory.resolve("limited.txt");
+        Files.write(file, List.of("Первая", "Вторая", "Третья"));
+
+        assertEquals(List.of("Вторая", "Третья"), new Journal(file, clock).list(2));
+    }
+
+    @Test
+    void listWithLimitLargerThanJournalReturnsAllEntries() throws Exception {
+        Path file = directory.resolve("small.txt");
+        List<String> entries = List.of("Первая", "Вторая");
+        Files.write(file, entries);
+
+        assertEquals(entries, new Journal(file, clock).list(5));
+    }
+
+    @Test
+    void listWithLimitReturnsEmptyForEmptyJournal() throws Exception {
+        Path file = Files.createFile(directory.resolve("empty.txt"));
+
+        assertEquals(List.of(), new Journal(file, clock).list(2));
+    }
 }
