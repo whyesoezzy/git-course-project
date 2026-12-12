@@ -53,7 +53,6 @@ public final class Journal {
             Files.move(file, archive, StandardCopyOption.REPLACE_EXISTING);
         }
     }
-
     public List<String> list() throws IOException {
         if (!Files.exists(file)) {
             return Collections.emptyList();
@@ -62,6 +61,16 @@ public final class Journal {
         return Collections.unmodifiableList(lines);
     }
 
+    public List<String> list(int limit) throws IOException {
+        if (limit <= 0) {
+            throw new IllegalArgumentException("Limit must be a positive integer.");
+        }
+        List<String> lines = list();
+        if (lines.isEmpty() || limit >= lines.size()) {
+            return lines;
+        }
+        return Collections.unmodifiableList(lines.subList(lines.size() - limit, lines.size()));
+    }
     public List<String> search(LocalDate date) throws IOException {
         Objects.requireNonNull(date);
         List<String> matches = new ArrayList<>();
