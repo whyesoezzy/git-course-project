@@ -36,6 +36,44 @@ class JournalTest {
         assertTrue(new Journal(directory.resolve("missing.txt"), clock).list().isEmpty());
     }
 
+
+    @Test
+    void listLimitReturnsLastEntriesInOriginalOrder() throws Exception {
+        Path file = directory.resolve("journal.txt");
+        Files.write(file, List.of("first", "second", "third", "fourth"),
+                StandardCharsets.UTF_8);
+
+        Journal journal = new Journal(file, clock);
+
+        assertEquals(List.of("third", "fourth"), journal.list(2));
+    }
+
+    @Test
+    void listLimitGreaterThanEntryCountReturnsAllEntries() throws Exception {
+        Path file = directory.resolve("journal.txt");
+        Files.write(file, List.of("first", "second"), StandardCharsets.UTF_8);
+
+        Journal journal = new Journal(file, clock);
+
+        assertEquals(List.of("first", "second"), journal.list(5));
+    }
+
+    @Test
+    void listLimitOnEmptyJournalReturnsEmptyList() throws Exception {
+        Journal journal = new Journal(directory.resolve("missing.txt"), clock);
+
+        assertTrue(journal.list(3).isEmpty());
+    }
+
+    @Test
+    void listLimitMustBePositive() throws Exception {
+        Journal journal = new Journal(directory.resolve("journal.txt"), clock);
+
+        assertThrows(IllegalArgumentException.class, () -> journal.list(0));
+        assertThrows(IllegalArgumentException.class, () -> journal.list(-1));
+    }
+
+
     @Test void rejectsBlankAndMultilineEntriesWithoutChangingFile() throws Exception {
         Path file = directory.resolve("journal.txt");
         Journal journal = new Journal(file, clock);
