@@ -51,4 +51,57 @@ class JournalTest {
         Journal journal = new Journal(directory.resolve("absent-parent").resolve("journal.txt"), clock);
         assertThrows(java.io.IOException.class, () -> journal.add("text"));
     }
+
+    @Test
+    void listLimitReturnsLastEntriesInOrder() throws Exception {
+        Path file = directory.resolve("journal.txt");
+        Files.write(file, List.of("first", "second", "third"),
+                StandardCharsets.UTF_8);
+
+        Journal journal = new Journal(file, clock);
+
+        assertEquals(List.of("second", "third"), journal.list(2));
+    }
+
+    @Test
+    void listLimitGreaterThanSizeReturnsAllEntries() throws Exception {
+        Path file = directory.resolve("journal.txt");
+        Files.write(file, List.of("first", "second"),
+                StandardCharsets.UTF_8);
+
+        Journal journal = new Journal(file, clock);
+
+        assertEquals(List.of("first", "second"), journal.list(10));
+    }
+
+    @Test
+    void listLimitReturnsEmptyForEmptyJournal() throws Exception {
+        Path file = directory.resolve("journal.txt");
+        Files.createFile(file);
+
+        Journal journal = new Journal(file, clock);
+
+        assertTrue(journal.list(3).isEmpty());
+    }
+
+    @Test
+    void listLimitDoesNotCreateMissingFile() throws Exception {
+        Path file = directory.resolve("missing.txt");
+        Journal journal = new Journal(file, clock);
+
+        assertTrue(journal.list(5).isEmpty());
+        assertFalse(Files.exists(file));
+    }
+
+    @Test
+    void listLimitRejectsNonPositiveValues() {
+        Journal journal = new Journal(
+                directory.resolve("journal.txt"), clock);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> journal.list(0));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> journal.list(-1));
+    }
 }
