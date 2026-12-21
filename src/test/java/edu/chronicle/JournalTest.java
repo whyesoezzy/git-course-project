@@ -3,6 +3,7 @@ package edu.chronicle;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,6 +17,34 @@ import static org.junit.jupiter.api.Assertions.*;
 class JournalTest {
     @TempDir Path directory;
     private final Clock clock = Clock.fixed(Instant.parse("2026-01-02T03:04:05Z"), ZoneOffset.UTC);
+
+    @Test void listNIsGreaterThanListSize() throws Exception {
+        Path file = directory.resolve("journal.txt");
+        int n = 5;
+        Files.write(file, List.of("first", "second", "third", "fourth"), StandardCharsets.UTF_8);
+        assertEquals(List.of("first", "second", "third", "fourth"), new Journal(file, clock).list(n));
+    }
+
+    @Test void listNIsLessThanListSize() throws Exception {
+        Path file = directory.resolve("journal.txt");
+        int n = 2;
+        Files.write(file, List.of("first", "second", "third", "fourth"), StandardCharsets.UTF_8);
+        assertEquals(List.of("third", "fourth"), new Journal(file, clock).list(n));
+    }
+
+    @Test void listIsEmptyWithN() throws Exception {
+        Path file = directory.resolve("journal.txt");
+        int n = 2;
+        Files.write(file, List.of(), StandardCharsets.UTF_8);
+        assertEquals(List.of(), new Journal(file, clock).list(n));
+    }
+
+    @Test void listNegativeNThrowsIOException() throws Exception {
+        Path file = directory.resolve("journal.txt");
+        int n = -2;
+        Files.write(file, List.of("first", "second", "third", "fourth"), StandardCharsets.UTF_8);
+        assertThrows(IOException.class, () -> new Journal(file, clock).list(n));
+    }
 
     @Test void addPreservesPreviousEntriesAndUtf8() throws Exception {
         Path file = directory.resolve("journal.txt");

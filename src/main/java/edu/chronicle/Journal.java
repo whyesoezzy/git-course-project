@@ -62,6 +62,17 @@ public final class Journal {
         return Collections.unmodifiableList(lines);
     }
 
+    public List<String> list(int n) throws IOException {
+        if (!Files.exists(file)) return Collections.emptyList();
+        if (n <= 0) throw new IOException("N cannot be negative");
+
+        List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+        if (n <= lines.size()) return Collections.unmodifiableList(lines);
+
+        int from = lines.size() - n;
+        return Collections.unmodifiableList(lines.subList(from, lines.size()));
+    }
+
     public List<String> search(LocalDate date) throws IOException {
         Objects.requireNonNull(date);
         List<String> matches = new ArrayList<>();
