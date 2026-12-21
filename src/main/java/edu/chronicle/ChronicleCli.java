@@ -3,6 +3,7 @@ package edu.chronicle;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.LocalDate;
 
 public final class ChronicleCli {
     private ChronicleCli() {}
@@ -31,10 +32,34 @@ public final class ChronicleCli {
                 System.out.println("Entry added.");
                 break;
             case "list":
-                if (args.length != 1) {
-                    throw new IllegalArgumentException("list takes no arguments.");
+                if (args.length == 1) {
+                    journal.list().forEach(System.out::println);
+                } else if (args.length == 3 && "--limit".equals(args[1])) {
+                    int limit;
+                    try {
+                        limit = Integer.parseInt(args[2]);
+                    } catch (NumberFormatException e) {
+                        throw new IllegalArgumentException("Limit must be a positive integer.");
+                    }
+                    if (limit < 1) {
+                        throw new IllegalArgumentException("Limit must be a positive integer.");
+                    }
+                    journal.list(limit).forEach(System.out::println);
+                } else {
+                    throw new IllegalArgumentException("Usage: list [--limit N]");
                 }
-                journal.list().forEach(System.out::println);
+                break;
+            case "search":
+                if (args.length != 2) {
+                    throw new IllegalArgumentException("Usage: search <YYYY-MM-DD>");
+                }
+                LocalDate date;
+                try {
+                    date = LocalDate.parse(args[1]);
+                } catch (java.time.format.DateTimeParseException e) {
+                    throw new IllegalArgumentException("Date must be YYYY-MM-DD.");
+                }
+                journal.search(date).forEach(System.out::println);
                 break;
             default:
                 throw new IllegalArgumentException("Unknown command: " + args[0]);
