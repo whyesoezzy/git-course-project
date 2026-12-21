@@ -67,7 +67,7 @@ public final class Journal {
         if (n <= 0) throw new IOException("N cannot be negative");
 
         List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
-        if (n <= lines.size()) return Collections.unmodifiableList(lines);
+        if (n >= lines.size()) return Collections.unmodifiableList(lines);
 
         int from = lines.size() - n;
         return Collections.unmodifiableList(lines.subList(from, lines.size()));

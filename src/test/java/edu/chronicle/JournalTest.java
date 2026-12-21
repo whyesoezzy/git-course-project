@@ -22,21 +22,21 @@ class JournalTest {
         Path file = directory.resolve("journal.txt");
         int n = 5;
         Files.write(file, List.of("first", "second", "third", "fourth"), StandardCharsets.UTF_8);
-        assertEquals(List.of("first", "second", "third", "fourth"), new Journal(file, clock).list(n));
+        assertEquals(List.of("first", "second", "third", "fourth"), new Journal(file, clock).list(n), String.format("Результат: %s", new Journal(file, clock).list(n).toString()));
     }
 
     @Test void listNIsLessThanListSize() throws Exception {
         Path file = directory.resolve("journal.txt");
         int n = 2;
         Files.write(file, List.of("first", "second", "third", "fourth"), StandardCharsets.UTF_8);
-        assertEquals(List.of("third", "fourth"), new Journal(file, clock).list(n));
+        assertEquals(List.of("third", "fourth"), new Journal(file, clock).list(n), String.format("Результат: %s", new Journal(file, clock).list(n).toString()));
     }
 
     @Test void listIsEmptyWithN() throws Exception {
         Path file = directory.resolve("journal.txt");
         int n = 2;
         Files.write(file, List.of(), StandardCharsets.UTF_8);
-        assertEquals(List.of(), new Journal(file, clock).list(n));
+        assertEquals(List.of(), new Journal(file, clock).list(n), String.format("Результат: %s", new Journal(file, clock).list(n).toString()));
     }
 
     @Test void listNegativeNThrowsIOException() throws Exception {
