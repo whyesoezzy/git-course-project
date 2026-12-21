@@ -32,10 +32,16 @@ public final class ChronicleCli {
                 System.out.println("Entry added.");
                 break;
             case "list":
-                if (args.length != 1) {
-                    throw new IllegalArgumentException("list takes no arguments.");
+                if (args.length == 1) {
+                    journal.list().forEach(System.out::println);
+                } else if (args[1].equals("--limit")) {
+                    if (args.length != 3) {
+                        throw new IllegalArgumentException("--limit requires a positive integer N.");
+                    }
+                    journal.list(parseLimit(args[2])).forEach(System.out::println);
+                } else {
+                    throw new IllegalArgumentException("Usage: list [--limit N]");
                 }
-                journal.list().forEach(System.out::println);
                 break;
             case "search":
                 if (args.length != 2) {
@@ -45,6 +51,14 @@ public final class ChronicleCli {
                 break;
             default:
                 throw new IllegalArgumentException("Unknown command: " + args[0]);
+        }
+    }
+
+    private static int parseLimit(String value) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("--limit requires a positive integer N.");
         }
     }
 }
